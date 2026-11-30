@@ -34,7 +34,6 @@
 
     <!-- TAB 1: INVENTORI -->
     <section id="tab-inventori" class="space-y-4">
-      <!-- Ringkasan Statistik -->
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
           <div id="stat-tersedia" class="text-2xl font-bold text-emerald-600">0</div>
@@ -50,13 +49,11 @@
         </div>
       </div>
 
-      <!-- Carian & Butang Tambah -->
       <div class="flex gap-2">
         <input type="text" id="searchInput" onkeyup="renderTools()" placeholder="Cari nama alat atau kod ID..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm whitespace-nowrap">+ Alat</button>
       </div>
 
-      <!-- Senarai Peralatan -->
       <div id="toolsList" class="space-y-2.5"></div>
     </section>
 
@@ -72,7 +69,6 @@
         </div>
       </div>
 
-      <!-- Carian Manual Kod ID -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Atau Masukkan Kod ID Secara Manual:</label>
         <div class="flex gap-2">
@@ -188,20 +184,17 @@
         <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
       </div>
 
-      <!-- Paparan Kod QR -->
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col items-center">
         <div id="qrcodeContainer" class="bg-white p-2 rounded"></div>
         <p class="text-[11px] text-slate-500 mt-1.5">Tangkapan skrin atau cetak pelekat QR ini untuk ditampal pada alat</p>
       </div>
 
-      <!-- Borang Check-Out (Jika Tersedia) -->
       <div id="checkoutForm" class="space-y-2 hidden">
         <label class="text-xs font-semibold text-slate-700">Nama Peminjam / Staf Bertugas:</label>
         <input type="text" id="borrowerInput" placeholder="Masukkan nama peminjam..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
         <button onclick="processTransaction('CHECK-OUT')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Sahkan Check-Out (Pinjam Keluar)</button>
       </div>
 
-      <!-- Borang Check-In (Jika Sedang Digunakan) -->
       <div id="checkinForm" class="space-y-2 hidden">
         <label class="text-xs font-semibold text-slate-700">Keadaan Alat Semasa Dipulangkan:</label>
         <select id="returnCondition" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
@@ -211,22 +204,24 @@
         <button onclick="processTransaction('CHECK-IN')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Sahkan Check-In (Pulang ke Stor)</button>
       </div>
 
-      <!-- Jika Rosak -->
       <div id="repairForm" class="space-y-2 hidden">
         <button onclick="processTransaction('REPAIR-DONE')" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm">Tandakan Sudah Dibaiki (Tersedia)</button>
+      </div>
+
+      <!-- Butang Padam Alat -->
+      <div class="pt-2 border-t border-slate-100">
+        <button onclick="deleteCurrentTool()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2 rounded-xl text-xs transition">🗑️ Padam Alat daripada Sistem</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Daftar Service Worker untuk PWA / APK
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // Data Permulaan
     let tools = JSON.parse(localStorage.getItem('trackalat_tools')) || [
       { id: 'ALT-001', name: 'Bosch Cordless Drill 18V', category: 'Rak A - Elektrik', status: 'Tersedia', borrower: '' },
       { id: 'ALT-002', name: 'Digital Multimeter Fluke', category: 'Kabinet Ujian', status: 'Digunakan', borrower: 'Siti Aminah' },
@@ -350,6 +345,21 @@
       document.getElementById('actionModal').classList.replace('hidden', 'flex');
     }
 
+    function deleteCurrentTool() {
+      const tool = tools.find(t => t.id === currentSelectedToolId);
+      if (!tool) return;
+      if (!confirm(`Adakah anda pasti mahu memadam "${tool.name}" (${tool.id}) secara kekal?`)) return;
+
+      tools = tools.filter(t => t.id !== currentSelectedToolId);
+      logs.unshift({
+        time: new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'}),
+        date: new Date().toLocaleDateString('ms-MY'),
+        toolId: tool.id, toolName: tool.name, action: 'PADAM ALAT', note: `Dipadam oleh ${operatorName}`
+      });
+      saveData();
+      closeModal('actionModal');
+    }
+
     function processTransaction(type) {
       const tool = tools.find(t => t.id === currentSelectedToolId);
       if (!tool) return;
@@ -408,7 +418,7 @@
         <tr>
           <td class="p-3 whitespace-nowrap text-slate-500">${l.date}<br><b>${l.time}</b></td>
           <td class="p-3 font-semibold text-slate-800">${l.toolName}<br><span class="text-blue-600 text-[11px]">${l.toolId}</span></td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${l.action === 'CHECK-OUT' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${l.action}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${l.action === 'CHECK-OUT' ? 'bg-amber-100 text-amber-800' : (l.action === 'PADAM ALAT' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800')}">${l.action}</span></td>
           <td class="p-3 text-slate-600">${l.note}</td>
         </tr>
       `).join('');
