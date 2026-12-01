@@ -30,4 +30,466 @@
     </div>
   </header>
 
-  <main class="max-w-
+  <main class="max-w-3xl mx-auto p-4">
+
+    <!-- TAB 1: INVENTORI -->
+    <section id="tab-inventori" class="space-y-4">
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+          <div id="stat-tersedia" class="text-2xl font-bold text-emerald-600">0</div>
+          <div class="text-xs text-slate-500 font-medium">Tersedia</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+          <div id="stat-dipinjam" class="text-2xl font-bold text-amber-600">0</div>
+          <div class="text-xs text-slate-500 font-medium">Digunakan</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+          <div id="stat-rosak" class="text-2xl font-bold text-rose-600">0</div>
+          <div class="text-xs text-slate-500 font-medium">Rosak</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="searchInput" onkeyup="renderTools()" placeholder="Cari nama alat atau kod ID..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm whitespace-nowrap">+ Alat</button>
+      </div>
+
+      <div id="toolsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 2: IMBAS QR -->
+    <section id="tab-imbas" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 text-center">
+        <h2 class="font-bold text-lg mb-1">Imbas Kod QR Peralatan</h2>
+        <p class="text-xs text-slate-500 mb-4">Boleh diimbas di sini atau terus guna kamera biasa telefon</p>
+        <div id="reader" class="w-full max-w-sm mx-auto overflow-hidden rounded-xl border border-slate-300 bg-slate-900 min-h-[250px]"></div>
+        <div class="mt-4 flex justify-center gap-2">
+          <button onclick="startScanner()" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium">Hidupkan Kamera</button>
+          <button onclick="stopScanner()" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">Henti</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Atau Masukkan Kod ID Secara Manual:</label>
+        <div class="flex gap-2">
+          <input type="text" id="manualCodeInput" placeholder="Contoh: ALT-001" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase">
+          <button onclick="handleScannedCode(document.getElementById('manualCodeInput').value)" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-medium">Buka</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPORAN HARIAN -->
+    <section id="tab-laporan" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-bold text-lg">Log & Laporan Harian</h2>
+          <p class="text-xs text-slate-500" id="todayDateLabel"></p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="exportCSV()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">Eksport CSV (Excel)</button>
+          <button onclick="window.print()" class="bg-slate-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Cetak / PDF</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+              <tr>
+                <th class="p-3">Masa</th>
+                <th class="p-3">Alat (ID)</th>
+                <th class="p-3">Aktiviti</th>
+                <th class="p-3">Peminjam / Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KONGSI & SELARAS -->
+    <section id="tab-kongsi" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <h2 class="font-bold text-lg">Kongsi & Selaras Data Pasukan</h2>
+        <p class="text-xs text-slate-600">Muat turun fail sandaran (backup) untuk dihantar melalui WhatsApp kepada rakan sekerja, atau muat naik fail yang diterima.</p>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="exportBackupJSON()" class="bg-blue-600 text-white py-2.5 px-3 rounded-xl text-xs font-semibold">1. Eksport Data (.JSON)</button>
+          <label class="bg-slate-800 text-white py-2.5 px-3 rounded-xl text-xs font-semibold text-center cursor-pointer">
+            2. Import Data (.JSON)
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <h3 class="font-bold text-sm text-slate-800">Tetapan Nama Penjaga Stor (Peranti Ini)</h3>
+        <div class="flex gap-2">
+          <input type="text" id="operatorNameInput" placeholder="Nama anda (cth: Ahmad)" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <button onclick="saveOperator()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-medium">Simpan</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigasi Bawah -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 no-print">
+    <button onclick="switchTab('inventori')" id="nav-inventori" class="flex flex-col items-center text-blue-600 text-xs font-semibold">
+      <span class="text-lg">📦</span><span>Inventori</span>
+    </button>
+    <button onclick="switchTab('imbas')" id="nav-imbas" class="flex flex-col items-center text-slate-500 text-xs font-medium">
+      <span class="text-lg">📷</span><span>Imbas QR</span>
+    </button>
+    <button onclick="switchTab('laporan')" id="nav-laporan" class="flex flex-col items-center text-slate-500 text-xs font-medium">
+      <span class="text-lg">📊</span><span>Laporan</span>
+    </button>
+    <button onclick="switchTab('kongsi')" id="nav-kongsi" class="flex flex-col items-center text-slate-500 text-xs font-medium">
+      <span class="text-lg">🔄</span><span>Kongsi Data</span>
+    </button>
+  </nav>
+
+  <!-- Modal Tambah Peralatan -->
+  <div id="addModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+      <h3 class="font-bold text-lg">Daftar Peralatan Baharu</h3>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Kod ID Alat (Auto / Boleh Ubah)</label>
+        <input type="text" id="newToolId" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase mt-1">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Nama Peralatan</label>
+        <input type="text" id="newToolName" placeholder="Contoh: Bosch Cordless Drill 18V" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Kategori / Lokasi Stor</label>
+        <input type="text" id="newToolCategory" placeholder="Contoh: Rak A - Elektrik" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm mt-1">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addModal')" class="px-4 py-2 rounded-xl text-sm text-slate-600 bg-slate-100">Batal</button>
+        <button onclick="saveNewTool()" class="px-4 py-2 rounded-xl text-sm text-white bg-blue-600 font-semibold">Simpan Alat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tindakan Check-Out / Check-In & QR -->
+  <div id="actionModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <span id="actToolId" class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded"></span>
+          <h3 id="actToolName" class="font-bold text-lg mt-1"></h3>
+          <p id="actToolStatusText" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col items-center">
+        <div id="qrcodeContainer" class="bg-white p-2 rounded"></div>
+        <p class="text-[11px] text-emerald-700 font-semibold mt-1.5 text-center">✓ QR Pintar: Boleh diimbas terus guna kamera biasa telefon</p>
+      </div>
+
+      <div id="checkoutForm" class="space-y-2 hidden">
+        <label class="text-xs font-semibold text-slate-700">Nama Peminjam / Staf Bertugas:</label>
+        <input type="text" id="borrowerInput" placeholder="Masukkan nama peminjam..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        <button onclick="processTransaction('CHECK-OUT')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Sahkan Check-Out (Pinjam Keluar)</button>
+      </div>
+
+      <div id="checkinForm" class="space-y-2 hidden">
+        <label class="text-xs font-semibold text-slate-700">Keadaan Alat Semasa Dipulangkan:</label>
+        <select id="returnCondition" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="Tersedia">Baik & Sedia Digunakan Semula</option>
+          <option value="Rosak">Rosak / Perlu Penyelenggaraan</option>
+        </select>
+        <button onclick="processTransaction('CHECK-IN')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Sahkan Check-In (Pulang ke Stor)</button>
+      </div>
+
+      <div id="repairForm" class="space-y-2 hidden">
+        <button onclick="processTransaction('REPAIR-DONE')" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm">Tandakan Sudah Dibaiki (Tersedia)</button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <button onclick="deleteCurrentTool()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2 rounded-xl text-xs transition">🗑️ Padam Alat daripada Sistem</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let tools = JSON.parse(localStorage.getItem('trackalat_tools')) || [
+      { id: 'ALT-001', name: 'Bosch Cordless Drill 18V', category: 'Rak A - Elektrik', status: 'Tersedia', borrower: '' },
+      { id: 'ALT-002', name: 'Digital Multimeter Fluke', category: 'Kabinet Ujian', status: 'Digunakan', borrower: 'Siti Aminah' },
+      { id: 'ALT-003', name: 'Tangga Aluminium 6 Kaki', category: 'Zon Stor B', status: 'Tersedia', borrower: '' }
+    ];
+    let logs = JSON.parse(localStorage.getItem('trackalat_logs')) || [
+      { time: new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'}), date: new Date().toLocaleDateString('ms-MY'), toolId: 'ALT-002', toolName: 'Digital Multimeter Fluke', action: 'CHECK-OUT', note: 'Dipinjam oleh Siti Aminah (Admin)' }
+    ];
+    let operatorName = localStorage.getItem('trackalat_operator') || 'Admin Stor';
+    let currentSelectedToolId = null;
+    let html5QrCode = null;
+
+    document.getElementById('operatorNameInput').value = operatorName;
+    document.getElementById('todayDateLabel').innerText = 'Tarikh: ' + new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    function saveData() {
+      localStorage.setItem('trackalat_tools', JSON.stringify(tools));
+      localStorage.setItem('trackalat_logs', JSON.stringify(logs));
+      renderTools();
+      renderLogs();
+    }
+
+    function switchTab(tabName) {
+      ['inventori', 'imbas', 'laporan', 'kongsi'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.replace('text-blue-600', 'text-slate-500');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.getElementById('nav-' + tabName).classList.replace('text-slate-500', 'text-blue-600');
+      if (tabName !== 'imbas') stopScanner();
+    }
+
+    function renderTools() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = document.getElementById('toolsList');
+      list.innerHTML = '';
+
+      let tersedia = 0, dipinjam = 0, rosak = 0;
+      tools.forEach(t => {
+        if (t.status === 'Tersedia') tersedia++;
+        else if (t.status === 'Digunakan') dipinjam++;
+        else rosak++;
+
+        if (t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q)) {
+          const badgeColor = t.status === 'Tersedia' ? 'bg-emerald-100 text-emerald-700' : (t.status === 'Digunakan' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700');
+          list.innerHTML += `
+            <div onclick="openToolAction('${t.id}')" class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center cursor-pointer active:scale-[0.99] transition">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-blue-600">${t.id}</span>
+                  <span class="text-[11px] text-slate-400">• ${t.category}</span>
+                </div>
+                <div class="font-bold text-slate-800 text-sm mt-0.5">${t.name}</div>
+                ${t.borrower ? `<div class="text-xs text-amber-700 mt-0.5">Peminjam: <b>${t.borrower}</b></div>` : ''}
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeColor}">${t.status}</span>
+            </div>
+          `;
+        }
+      });
+
+      document.getElementById('stat-tersedia').innerText = tersedia;
+      document.getElementById('stat-dipinjam').innerText = dipinjam;
+      document.getElementById('stat-rosak').innerText = rosak;
+    }
+
+    function openAddModal() {
+      document.getElementById('newToolId').value = 'ALT-' + String(tools.length + 1).padStart(3, '0');
+      document.getElementById('newToolName').value = '';
+      document.getElementById('newToolCategory').value = '';
+      document.getElementById('addModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.replace('flex', 'hidden');
+    }
+
+    function saveNewTool() {
+      const id = document.getElementById('newToolId').value.trim().toUpperCase();
+      const name = document.getElementById('newToolName').value.trim();
+      const category = document.getElementById('newToolCategory').value.trim() || 'Umum';
+      if (!id || !name) return alert('Sila isi Kod ID dan Nama Peralatan.');
+      if (tools.some(t => t.id === id)) return alert('Kod ID ini sudah wujud!');
+
+      tools.unshift({ id, name, category, status: 'Tersedia', borrower: '' });
+      logs.unshift({
+        time: new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'}),
+        date: new Date().toLocaleDateString('ms-MY'),
+        toolId: id, toolName: name, action: 'DAFTAR BARU', note: `Didaftarkan oleh ${operatorName}`
+      });
+      saveData();
+      closeModal('addModal');
+    }
+
+    function openToolAction(id) {
+      const tool = tools.find(t => t.id === id);
+      if (!tool) return alert('Alat dengan kod ' + id + ' tidak dijumpai dalam sistem.');
+
+      currentSelectedToolId = id;
+      document.getElementById('actToolId').innerText = tool.id;
+      document.getElementById('actToolName').innerText = tool.name;
+      document.getElementById('actToolStatusText').innerText = `Status: ${tool.status} ${tool.borrower ? '(' + tool.borrower + ')' : ''}`;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const smartQrUrl = `${baseUrl}?alat=${encodeURIComponent(tool.id)}`;
+
+      const qrContainer = document.getElementById('qrcodeContainer');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, { text: smartQrUrl, width: 140, height: 140 });
+
+      document.getElementById('checkoutForm').classList.add('hidden');
+      document.getElementById('checkinForm').classList.add('hidden');
+      document.getElementById('repairForm').classList.add('hidden');
+
+      if (tool.status === 'Tersedia') {
+        document.getElementById('borrowerInput').value = '';
+        document.getElementById('checkoutForm').classList.remove('hidden');
+      } else if (tool.status === 'Digunakan') {
+        document.getElementById('checkinForm').classList.remove('hidden');
+      } else {
+        document.getElementById('repairForm').classList.remove('hidden');
+      }
+
+      document.getElementById('actionModal').classList.replace('hidden', 'flex');
+    }
+
+    function deleteCurrentTool() {
+      const tool = tools.find(t => t.id === currentSelectedToolId);
+      if (!tool) return;
+      if (!confirm(`Adakah anda pasti mahu memadam "${tool.name}" (${tool.id}) secara kekal?`)) return;
+
+      tools = tools.filter(t => t.id !== currentSelectedToolId);
+      logs.unshift({
+        time: new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'}),
+        date: new Date().toLocaleDateString('ms-MY'),
+        toolId: tool.id, toolName: tool.name, action: 'PADAM ALAT', note: `Dipadam oleh ${operatorName}`
+      });
+      saveData();
+      closeModal('actionModal');
+    }
+
+    function processTransaction(type) {
+      const tool = tools.find(t => t.id === currentSelectedToolId);
+      if (!tool) return;
+
+      const timeStr = new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit'});
+      const dateStr = new Date().toLocaleDateString('ms-MY');
+
+      if (type === 'CHECK-OUT') {
+        const borrower = document.getElementById('borrowerInput').value.trim();
+        if (!borrower) return alert('Sila masukkan nama peminjam.');
+        tool.status = 'Digunakan';
+        tool.borrower = borrower;
+        logs.unshift({ time: timeStr, date: dateStr, toolId: tool.id, toolName: tool.name, action: 'CHECK-OUT', note: `Dipinjam oleh ${borrower} (${operatorName})` });
+      } else if (type === 'CHECK-IN') {
+        const cond = document.getElementById('returnCondition').value;
+        const prevBorrower = tool.borrower;
+        tool.status = cond;
+        tool.borrower = '';
+        logs.unshift({ time: timeStr, date: dateStr, toolId: tool.id, toolName: tool.name, action: 'CHECK-IN', note: `Dipulangkan oleh ${prevBorrower} • Status: ${cond} (${operatorName})` });
+      } else if (type === 'REPAIR-DONE') {
+        tool.status = 'Tersedia';
+        logs.unshift({ time: timeStr, date: dateStr, toolId: tool.id, toolName: tool.name, action: 'SELENGGARA', note: `Selesai dibaiki (${operatorName})` });
+      }
+
+      saveData();
+      closeModal('actionModal');
+    }
+
+    function startScanner() {
+      if (html5QrCode) return;
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          stopScanner();
+          handleScannedCode(decodedText);
+        }
+      ).catch(() => alert('Tidak dapat akses kamera. Pastikan kebenaran kamera dibenarkan.'));
+    }
+
+    function stopScanner() {
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => { html5QrCode.clear(); html5QrCode = null; }).catch(() => { html5QrCode = null; });
+      }
+    }
+
+    function handleScannedCode(rawText) {
+      if (!rawText) return;
+      let code = rawText.trim();
+      if (code.includes('?alat=') || code.includes('&alat=')) {
+        try {
+          const urlObj = new URL(code);
+          code = urlObj.searchParams.get('alat') || code;
+        } catch (e) {}
+      }
+      openToolAction(code.toUpperCase());
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('logsTableBody');
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td class="p-3 whitespace-nowrap text-slate-500">${l.date}<br><b>${l.time}</b></td>
+          <td class="p-3 font-semibold text-slate-800">${l.toolName}<br><span class="text-blue-600 text-[11px]">${l.toolId}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${l.action === 'CHECK-OUT' ? 'bg-amber-100 text-amber-800' : (l.action === 'PADAM ALAT' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800')}">${l.action}</span></td>
+          <td class="p-3 text-slate-600">${l.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      let csv = 'Tarikh,Masa,Kod Alat,Nama Alat,Aktiviti,Catatan\n';
+      logs.forEach(l => {
+        csv += `"${l.date}","${l.time}","${l.toolId}","${l.toolName}","${l.action}","${l.note}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Laporan_TrackAlat_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+
+    function exportBackupJSON() {
+      const data = JSON.stringify({ tools, logs }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Backup_TrackAlat_${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.tools && parsed.logs) {
+            tools = parsed.tools;
+            logs = parsed.logs;
+            saveData();
+            alert('Data berjaya diselaraskan!');
+          }
+        } catch (err) { alert('Fail tidak sah.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveOperator() {
+      const name = document.getElementById('operatorNameInput').value.trim();
+      if (name) {
+        operatorName = name;
+        localStorage.setItem('trackalat_operator', operatorName);
+        alert('Nama penjaga stor dikemaskini kepada: ' + operatorName);
+      }
+    }
+
+    renderTools();
+    renderLogs();
+
+    // Auto-buka alat jika diimbas dari kamera biasa telefon (?alat=...)
+    const urlToolId = new URLSearchParams(window.location.search).get('alat');
+    if (urlToolId) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      setTimeout(() => openToolAction(urlToolId.trim().toUpperCase()), 150);
+    }
+  </script>
+</body>
+</html>
